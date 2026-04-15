@@ -1,5 +1,6 @@
 package com.example.meu_primeiro_springboot.service;
 
+import com.example.meu_primeiro_springboot.exceptions.NotFoundException;
 import com.example.meu_primeiro_springboot.model.Product;
 import com.example.meu_primeiro_springboot.repository.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,9 @@ public class ProductService {
         return productRepository.findAll();
     }
 
-    public Optional<Product> findById(Long id){
-        return productRepository.findById(id);
+    public Product findById(Long id){
+        return productRepository.findById(id)
+        .orElseThrow(() -> new NotFoundException("Produto não encontrado com id: " + id));
     }
 
     public Product saveProduct(Product product){
@@ -28,6 +30,9 @@ public class ProductService {
     }
 
     public void deleteProduct(Long id){
+        if (!productRepository.existsById(id)){
+            throw new NotFoundException("Produto não encontrado com id: " + id);
+        }
         productRepository.deleteById(id);
     }
 
